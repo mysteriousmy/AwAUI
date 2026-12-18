@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PublishAot Condition="'$(NativeAot)' == 'true'">true</PublishAot>
+    <IsPackable>false</IsPackable>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <RetainVMGarbageCollection>false</RetainVMGarbageCollection>
+    <AwAUIRoot Condition="'$(AwAUIRoot)' == ''">$(MSBuildProjectDirectory)/../../AwAUI</AwAUIRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(AwAUIRoot)/src/AwAUI.Desktop.Linux/AwAUI.Desktop.Linux.csproj" />
+    <ProjectReference Include="$(AwAUIRoot)/src/tools/AwAUI.Generators/AwAUI.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <Import Project="$(AwAUIRoot)/src/AwAUI.Desktop.Linux/buildTransitive/AwAUI.Desktop.Linux.targets" />
+</Project>

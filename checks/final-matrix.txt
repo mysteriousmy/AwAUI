@@ -1,0 +1,21 @@
+sway-layer ret=0 errors=0 layerRequests=4 frames=240 fps=62.6 dropped=0 rasterP50=0.456ms rasterP95=0.654ms bytes/frame=11195
+sway-layer-intel ret=0 errors=0 layerRequests=4 frames=240 fps=62.6 dropped=0 rasterP50=0.766ms rasterP95=0.962ms bytes/frame=11183
+sway-normal ret=0 errors=0 layerRequests=0 frames=240 fps=61.6 dropped=0 rasterP50=0.418ms rasterP95=0.606ms bytes/frame=10158
+sway-gles ret=0 errors=0 layerRequests=4 frames=240 fps=63.1 dropped=0 rasterP50=0.201ms rasterP95=0.518ms bytes/frame=10871
+sway-shm ret=0 errors=0 layerRequests=4 frames=240 fps=63.7 dropped=0 rasterP50=0.035ms rasterP95=0.049ms bytes/frame=14814
+sway-loss ret=0 errors=0 layerRequests=4 frames=240 fps=63.0 dropped=0 rasterP50=0.333ms rasterP95=0.594ms bytes/frame=16275
+sway-invalid ret=0 errors=0 layerRequests=4 frames=240 fps=63.7 dropped=0 rasterP50=0.035ms rasterP95=0.049ms bytes/frame=14856
+sway-lyrics ret=0 errors=0 layerRequests=1 frames=310 fps=61.6 intervalP50=16.201ms intervalP95=16.649ms intervalP99=16.825ms rasterP95=0.733ms dropped=0 bytes/frame=1697
+sway-lyrics-sw ret=0 errors=0 layerRequests=1 frames=310 fps=62.4 intervalP50=16.031ms intervalP95=16.232ms intervalP99=16.440ms rasterP95=2.734ms dropped=0 bytes/frame=4089
+kwin-layer ret=0 errors=0 layerRequests=4 frames=240 fps=60.7 dropped=0 rasterP50=0.481ms rasterP95=0.653ms bytes/frame=10282
+kwin-layer-intel ret=0 errors=0 layerRequests=4 frames=240 fps=61.8 dropped=0 rasterP50=0.536ms rasterP95=0.819ms bytes/frame=10282
+kwin-lyrics ret=0 errors=0 layerRequests=1 frames=310 fps=59.9 intervalP50=16.675ms intervalP95=17.053ms intervalP99=17.198ms rasterP95=0.755ms dropped=0 bytes/frame=1696
+kwin-loss ret=0 errors=0 layerRequests=4 frames=240 fps=61.2 dropped=0 rasterP50=0.296ms rasterP95=0.668ms bytes/frame=12149
+mutter-layer ret=0 errors=0 layerRequests=0 frames=240 fps=60.0 dropped=0 rasterP50=0.472ms rasterP95=0.651ms bytes/frame=10134
+mutter-layer-intel ret=0 errors=0 layerRequests=0 frames=240 fps=60.0 dropped=0 rasterP50=0.753ms rasterP95=0.995ms bytes/frame=10156
+mutter-lyrics ret=0 errors=0 layerRequests=0 frames=310 fps=60.0 intervalP50=16.602ms intervalP95=18.229ms intervalP99=18.662ms rasterP95=0.747ms dropped=0 bytes/frame=1696
+niri-layer ret=0 errors=0 layerRequests=1 frames=240 fps=62.1 dropped=0 rasterP50=0.453ms rasterP95=0.616ms bytes/frame=10148
+niri-layer-intel ret=0 errors=0 layerRequests=1 frames=240 fps=62.1 dropped=0 rasterP50=0.772ms rasterP95=1.012ms bytes/frame=10155
+niri-lyrics ret=0 errors=0 layerRequests=1 frames=310 fps=62.0 intervalP50=16.124ms intervalP95=16.467ms intervalP99=16.693ms rasterP95=0.694ms dropped=0 bytes/frame=1696
+west-fallback ret=0 errors=0 layerRequests=0 frames=240 fps=60.0 dropped=0 rasterP50=0.042ms rasterP95=0.054ms bytes/frame=32199
+west-lyrics ret=0 errors=0 layerRequests=0 frames=310 fps=60.0 intervalP50=16.664ms intervalP95=16.894ms intervalP99=17.061ms rasterP95=1.769ms dropped=0 bytes/frame=3850

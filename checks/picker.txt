@@ -1,0 +1,123 @@
+AwAUI Linux file chooser / 2026-12-18 / Linux x64 / native Sway + Xvfb / isolated D-Bus sessions
+xdg-desktop-portal  FileChooser v4  |  implementation xdg-desktop-portal-gtk
+The test calls the real platform and window providers. File opens read the fixture contents. Folder access enumerates its two files. Save writes one byte, checks size and removes that test file.
+Multi selects a.txt and b|.txt. The special name is 中文 | 100% #1.txt. The close case requests a second dialog while the first is open, then closes the owner.
+
+X11  backend=X11 platform=LinuxStorageProvider window=LinuxStorageProvider
+    PASS open          Desktop portal v4 (Open, parent=True).
+    PASS folder        Desktop portal v4 (Folder, parent=True).
+    PASS multi         Desktop portal v4 (Open, parent=True).
+    PASS save          Desktop portal v4 (Save, parent=True).
+    PASS cancel        Desktop portal v4 (Open, parent=True).
+    PASS close         Desktop portal v4 (Open, parent=True).
+
+X11  backend=Linux GTK3 platform=LinuxStorageProvider window=LinuxStorageProvider
+    PASS open          Desktop portal v4 (Open, parent=True).
+    PASS folder        Desktop portal v4 (Folder, parent=True).
+    PASS multi         Desktop portal v4 (Open, parent=True).
+    PASS save          Desktop portal v4 (Save, parent=True).
+    PASS cancel        Desktop portal v4 (Open, parent=True).
+    PASS close         Desktop portal v4 (Open, parent=True).
+
+X11  backend=Linux GTK4 platform=LinuxStorageProvider window=LinuxStorageProvider
+    PASS open          Desktop portal v4 (Open, parent=True).
+    PASS folder        Desktop portal v4 (Folder, parent=True).
+    PASS multi         Desktop portal v4 (Open, parent=True).
+    PASS save          Desktop portal v4 (Save, parent=True).
+    PASS cancel        Desktop portal v4 (Open, parent=True).
+    PASS close         Desktop portal v4 (Open, parent=True).
+
+Wayland  backend=Wayland platform=LinuxStorageProvider window=LinuxStorageProvider
+    PASS open          Desktop portal v4 (Open, parent=True).
+    PASS unicode       Desktop portal v4 (Open, parent=True).
+    PASS folder        Desktop portal v4 (Folder, parent=True).
+    PASS multi         Desktop portal v4 (Open, parent=True).
+    PASS save          Desktop portal v4 (Save, parent=True).
+    PASS cancel        Desktop portal v4 (Open, parent=True).
+    PASS close         Desktop portal v4 (Open, parent=True).
+
+Wayland  backend=Linux GTK3 platform=LinuxStorageProvider window=LinuxStorageProvider
+    PASS open          Desktop portal v4 (Open, parent=True).
+    PASS unicode       Desktop portal v4 (Open, parent=True).
+    PASS folder        Desktop portal v4 (Folder, parent=True).
+    PASS multi         Desktop portal v4 (Open, parent=True).
+    PASS save          Desktop portal v4 (Save, parent=True).
+    PASS cancel        Desktop portal v4 (Open, parent=True).
+    PASS close         Desktop portal v4 (Open, parent=True).
+
+Wayland  backend=Linux GTK4 platform=LinuxStorageProvider window=LinuxStorageProvider
+    PASS open          Desktop portal v4 (Open, parent=True).
+    PASS unicode       Desktop portal v4 (Open, parent=True).
+    PASS folder        Desktop portal v4 (Folder, parent=True).
+    PASS multi         Desktop portal v4 (Open, parent=True).
+    PASS save          Desktop portal v4 (Save, parent=True).
+    PASS cancel        Desktop portal v4 (Open, parent=True).
+    PASS close         Desktop portal v4 (Open, parent=True).
+
+39 checks passed. 6 native or GTK configurations. No failed assertion in these runs.
+
+Cross-compositor close test. One FileChooser.OpenFile and Request.Close per case. No parent specified on real layer surfaces or without an exporter.
+Each row lists requested window mode, actual role, parent identifier kind, and application result. No opaque handles recorded.
+
+Sway
+    native     xdg            wayland    PASS close
+    layer      layer-shell    none       PASS close
+    gtk4       xdg            wayland    PASS close
+    gtk3       xdg            wayland    PASS close
+
+niri
+    native     xdg            wayland    PASS close
+    layer      layer-shell    none       PASS close
+    gtk4       xdg            wayland    PASS close
+    gtk3       xdg            wayland    PASS close
+
+KWin
+    native     xdg            wayland    PASS close
+    layer      layer-shell    none       PASS close
+    gtk4       xdg            wayland    PASS close
+    gtk3       xdg            wayland    PASS close
+
+Mutter
+    native     xdg            wayland    PASS close
+    layer      xdg            wayland    PASS close
+    gtk4       xdg            wayland    PASS close
+    gtk3       xdg            wayland    PASS close
+
+Weston Wayland + GL
+    native     xdg            none       PASS close
+    layer      xdg            none       PASS close
+    gtk4       xdg            none       PASS close
+    gtk3       xdg            none       PASS close
+
+Weston headless + Pixman, GSK_RENDERER=cairo
+    native     xdg            none       PASS close
+    layer      xdg            none       PASS close
+    gtk4       xdg            none       PASS close
+    gtk3       xdg            none       PASS close
+
+24/24 open + close checks (6 sessions). The see-through window option becomes a regular xdg_toplevel if layer-shell is unavailable.
+The pure headless Weston/Pixman session lacks a wl_seat and emits GTK input warnings. Default GTK 4 crashed during gtk_window_present, before a picker call. An independent GTK 4 C client reproduced exit 139 and VK_ERROR_SURFACE_LOST_KHR. The same process returned 0 with GSK_RENDERER=cairo. No renderer override was necessary with the nested Weston GL session.
+
+Fallback checks in isolated sessions
+    fallback-x11  PASS open  PASS folder  PASS cancel  PASS close   Using zenity fallback.
+    fallback-x11-multi  PASS multi  PASS save  PASS cancel  PASS close   Using zenity fallback.
+    fallback-kde-final  PASS open  PASS cancel  PASS close   Using kdialog fallback.
+    fallback-wl  PASS open  PASS cancel  PASS close   Using zenity fallback.
+    nohelper-wl  PASS open  PASS cancel   Portal only
+    nohelper-fallback  PASS cancel   No desktop portal, zenity or kdialog available.
+
+AwA.Code NativeAOT, actual Linux desktop choices. Only the window role and method are recorded.
+wrapper-file-record
+    [2026-12-18T14:40:41.2094211Z] [AwAUI.Desktop.Linux] backend: Wayland (AWAUI_LINUX_BACKEND=wayland)
+    [2026-12-18T14:40:41.2094340Z] [AwAUI.Desktop.Linux] renderer: Vulkan (deferred until the first window surface)
+    [2026-12-18T14:40:41.2333720Z] [AwAUI.Desktop.Linux] renderer: Vulkan device 'AMD Radeon RX 9070 XT (RADV GFX1201)'
+    [2026-12-18T14:42:16.5501592Z] [FileChooser] Desktop portal v4 (Open, parent=True).
+    [2026-12-18T14:42:22.0603459Z] [FileChooser] Desktop portal v4 (Folder, parent=True).
+    [2026-12-18T14:42:27.7951925Z] [FileChooser] Desktop portal v4 (Open, parent=True).
+gtk-final-tested
+    [2026-12-18T14:42:46.7706991Z] [FileChooser] Desktop portal v4 (Open, parent=True).
+    [2026-12-18T14:42:54.7304924Z] [FileChooser] Desktop portal v4 (Folder, parent=True).
+editor-x
+    [2026-12-18T14:59:08.6080427Z] [AwAUI.Desktop.Linux] backend: X11 (AWAUI_LINUX_BACKEND=x11)
+    [2026-12-18T14:59:22.0015952Z] [FileChooser] Desktop portal v4 (Open, parent=True).
+    [2026-12-18T14:59:31.5734960Z] [FileChooser] Desktop portal v4 (Folder, parent=True).

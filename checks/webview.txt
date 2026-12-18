@@ -1,0 +1,13 @@
+60 360 frames 60.0 Hz p50 16.65 ms p95 17.96 ms parent commits 0 new import 0
+120 721 frames 120.0 Hz p50 8.29 ms p95 9.65 ms parent commits 0 new import 0
+144 864 frames 144.0 Hz p50 7.00 ms p95 7.98 ms parent commits 0 new import 0
+165 950 frames 158.3 Hz p50 6.33 ms p95 7.06 ms parent commits 0 new import 0
+secondary 360 frames 60.0 Hz p50 16.64 ms p95 17.97 ms parent commits 0 new import 0
+primary 957 frames 159.4 Hz p50 6.25 ms p95 7.02 ms parent commits 0 new import 0
+pause web=180 parent=0 cpu_ticks=8 fds=82->82
+resume web=301 parent=0 cpu_ticks=13 fds=82->82
+hidden web=0 parent=5 cpu_ticks=0 fds=186->185
+back web=300 parent=0 cpu_ticks=15 fds=186->186
+settled web=179 parent=0 cpu_ticks=8 fds=187->186
+idle1 web=0 parent=0 cpu_ticks=0 traceBytes=0
+idle2 web=0 parent=0 cpu_ticks=0 traceBytes=0

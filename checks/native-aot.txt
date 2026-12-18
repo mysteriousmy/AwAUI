@@ -1,0 +1,10 @@
+aot-cycle exit=0 errors=0 renderer=GPU (Vulkan) output=HEADLESS-2 [1600, 0, 1280x800] @1.25x (primary) scale=1.25 size=800x170 position=(320, 560) frames=240 fps=61.7 dropped=0 rasterP50=0.561ms rasterP95=1.063ms bytes/frame=11179
+aot-loss exit=0 errors=0 renderer=GPU (Vulkan) output=HEADLESS-2 [1600, 0, 1280x800] @1.25x (primary) scale=1.25 size=800x170 position=(320, 560) fallback=VULKAN-DEVICE-LOST frames=240 fps=63.1 dropped=0 rasterP50=0.350ms rasterP95=0.732ms bytes/fram
+aot-web exit=0 errors=0 engine=Linux WPE WebKit handle=wayland_wpe result=42 image=1000x600 wayland=True vulkan=True scale=1.25
+aot-web-private exit=0 errors=0 engine=Linux WPE WebKit handle=wayland_wpe result=42 image=1000x600 wayland=True vulkan=True scale=1.25
+aot-missing exit=0 errors=0 init=LibraryLoadFailed Native Wayland requires WPE WebKit 2.0 (libWPEWebKit-2.0.so.1, WPEPlatform with headless support and its helper processes). Install the distribution's WPE runtime or select the GTK host before startup. 
+aot-shm exit=0 errors=0 engine=Linux WPE WebKit handle=wayland_wpe result=42 image=800x480 wayland=True vulkan=False scale=1
+aot-niri exit=0 errors=0 renderer=GPU (Vulkan) output=winit [0, 0, 1600x1000] @1x (primary) scale=1 size=640x136 position=(320, 560) frames=240 fps=62.3 dropped=0 rasterP50=0.500ms rasterP95=0.770ms bytes/frame=10133
+aot-niri-web exit=0 errors=0 engine=Linux WPE WebKit handle=wayland_wpe result=42 image=800x480 wayland=True vulkan=True scale=1
+aot-gtk exit=0 errors=0 engine=Linux WebKitGTK (libwebkitgtk-6.0.so.4) handle=gtk_webkitgtk result=42 image=1600x960 wayland=False vulkan=False scale=1.25
+aot-x11 exit=0 errors=0 engine=Linux WebKitGTK (libwebkit2gtk-4.1.so.0) handle=x11_webkitgtk result=42 image=800x480 wayland=False vulkan=False scale=1

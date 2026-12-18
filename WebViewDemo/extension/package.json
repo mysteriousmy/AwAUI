@@ -1,0 +1,15 @@
+{
+  "name": "wayland-webview",
+  "publisher": "awaui-local",
+  "version": "1.0.0",
+  "displayName": "WPE WebKit · Local WebView",
+  "description": "A local WebView with a message round trip, display scale and animation callback counter.",
+  "engines": { "vscode": "^1.88.0" },
+  "main": "./extension.cjs",
+  "activationEvents": [ "onCommand:awaui.openLocalWebview" ],
+  "contributes": {
+    "commands": [
+      { "command": "awaui.openLocalWebview", "title": "Open WPE WebKit Demo" }
+    ]
+  }
+}
