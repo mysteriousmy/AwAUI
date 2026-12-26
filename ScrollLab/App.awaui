@@ -1,0 +1,412 @@
+@using AwAUI
+@using AwAUI.Platform
+@using AwAUI.Controls
+
+<div class="shell">
+    <div class="heading">
+        <div class="sigil">
+            @for (int i = 0; i < 5; i++)
+            {
+                <div @key="@i" class="bar" style="@($"height:{(i == 2 ? 23 : i % 2 == 1 ? 14 : 7)}px")"></div>
+            }
+        </div>
+        <text class="wordmark">AwAUI</text>
+        <text class="lab">Scroll Lab</text>
+        <div class="space"></div>
+        <div class="ready"></div>
+        <text class="tag">@(DefaultName())</text>
+    </div>
+
+    <div class="scopes">
+        @for (int i = 0; i < 3; i++)
+        {
+            int scope = i;
+            <div @key="@scope" id="@($"scope-{i}")" class="@(ScopeClass(i))" @onclick="() => ChooseScope(scope)">
+                <text class="@(ScopeText(i))">@(ScopeName(i))</text>
+            </div>
+        }
+    </div>
+    <div class="tabs">
+        @for (int i = 0; i < 4; i++)
+        {
+            int index = i;
+            <div @key="@index" id="@($"mode-{i}")" class="@(ModeClass(i))" @onclick="() => Select(index)">
+                <text class="@(ModeLabel(i))">@(ModeName(i))</text>
+            </div>
+        }
+    </div>
+
+    <div class="caption">
+        <text class="title">精选专辑</text>
+        <text class="axis">横向</text>
+        <div class="space"></div>
+        <text id="album-mode" class="@(BadgeClass(1))">@(Badge(1))</text>
+    </div>
+    <ScrollViewer Id="albums" Class="shelf" HorizontalScroll="true" VerticalScroll="false" ScrollController="@Albums">
+        @for (int i = 0; i < Tracks.Length; i++)
+        {
+            <div @key="@i" class="album">
+                <div class="art" style="@Cover(i)">
+                    <div class="orb" style="@Orb(i)"></div>
+                    <div class="ridge" style="@Ridge(i)"></div>
+                    <div class="dune" style="@Dune(i)"></div>
+                    <div class="fade"></div>
+                    <text class="album-title">@(Tracks[i])</text>
+                    <text class="album-kind">@(Sources[i])</text>
+                </div>
+            </div>
+        }
+    </ScrollViewer>
+    <div class="actions">
+        @for (int i = 0; i < 4; i++)
+        {
+            int action = i;
+            <div @key="@action" id="@($"test-{i}")" class="@ActionClass(i)" @onclick="() => Replay(action)">
+                <text class="@(ActionText(i))">@(GestureName(i))</text>
+            </div>
+        }
+    </div>
+
+    <div class="caption">
+        <text class="title">全部曲目</text>
+        <text class="axis">纵向</text>
+        <div class="space"></div>
+        <text id="track-mode" class="@(BadgeClass(2))">@(Badge(2))</text>
+    </div>
+    <ScrollViewer Id="playlist" Class="playlist" ScrollController="@List">
+        @for (int i = 0; i < Tracks.Length; i++)
+        {
+            int item = i;
+            <div @key="@item" class="track">
+                <div class="cover" style="@Cover(i)">
+                    <div class="sun" style="@Sun(i)"></div>
+                    <div class="hill" style="@Hill(i)"></div>
+                    <div class="bank"></div>
+                </div>
+                <div class="copy">
+                    <text class="song">@(Tracks[i])</text>
+                    <text class="kind">@(Sources[i])</text>
+                </div>
+                <div class="meter">
+                    @for (int j = 0; j < 21; j++)
+                    {
+                        <div @key="@j" class="tick" style="@Wave(item, j)"></div>
+                    }
+                </div>
+                <text class="time">@(Times[i])</text>
+            </div>
+        }
+    </ScrollViewer>
+    <div class="actions">
+        @for (int i = 4; i < 8; i++)
+        {
+            int action = i;
+            <div @key="@action" id="@($"test-{i}")" class="@ActionClass(i)" @onclick="() => Replay(action)">
+                <text class="@(ActionText(i))">@(GestureName(i))</text>
+            </div>
+        }
+    </div>
+    <text class="hint">横滑专辑，竖滑曲目，或点击按钮回放手势</text>
+</div>
+
+@code {
+    static readonly string[] Tracks = ["潮汐渐近", "林间落雨", "峡谷余晖", "北境微光", "日出之前", "穿林而过", "晚风入海", "城市漫游", "暮色降临", "溪流浅滩", "远山回声", "夜行列车"];
+    static readonly string[] Sources = ["Tidal Pools", "After the Rain", "Sandstone", "Northern Lights", "First Light", "Into the Pines", "Sea Breeze", "Side Streets", "Indigo Sky", "Riverbed", "Alpine Echo", "Night Train"];
+    static readonly string[] Times = ["4:26", "3:18", "5:02", "3:45", "4:12", "2:57", "5:22", "4:47", "3:56", "2:48", "4:16", "3:09"];
+    static readonly string[] Colors = ["#56bdcf", "#6ebd8a", "#f49c6f", "#938bd7", "#e6b75e", "#61bdb7", "#86a7e5", "#db8a98", "#aa8adc", "#5cadcf", "#80baa7", "#b68cac"];
+
+    public ScrollController Albums { get; } = new();
+    public ScrollController List { get; } = new();
+
+    readonly State<int> _scope = new(0);
+    readonly State<int> _global = new(0);
+    readonly State<int> _album = new(0);
+    readonly State<int> _track = new(0);
+    readonly State<int> _active = new(-1);
+    ScrollPhysics? _platform;
+
+    static string ScopeName(int i) => i switch { 0 => "全局", 1 => "仅专辑", _ => "仅曲目" };
+    string ModeName(int i) => i switch
+    {
+        0 => _scope.Value == 0 ? "跟随平台" : "跟随全局",
+        1 => "WinUI", 2 => "iOS", _ => "Android"
+    };
+    static string GestureName(int i) => i switch
+    {
+        0 => "触屏右拉", 1 => "触控板左推", 2 => "触屏左甩", 3 => "触控板右甩",
+        4 => "触屏下拉", 5 => "触控板上推", 6 => "触屏上甩", _ => "触控板下甩"
+    };
+    static ScrollPhysics? Physics(int mode) => mode switch
+    {
+        1 => ScrollPhysics.Overpan, 2 => ScrollPhysics.Elastic, 3 => ScrollPhysics.Stretch, _ => null
+    };
+    static string Name(ScrollPhysics? value) => value == ScrollPhysics.Stretch ? "Android"
+        : value == ScrollPhysics.Elastic ? "iOS" : value == ScrollPhysics.Overpan ? "WinUI" : "关闭";
+    int Chosen(int scope) => scope switch { 1 => _album.Value, 2 => _track.Value, _ => _global.Value };
+    string DefaultName() => "平台默认 · " + Name(_platform ?? Root?.Host?.Pipeline.DefaultScrollPhysics);
+    string Badge(int scope)
+    {
+        int local = Chosen(scope);
+        var physics = Physics(local) ?? Physics(_global.Value) ?? _platform ?? Root?.Host?.Pipeline.DefaultScrollPhysics;
+        return (local == 0 ? "跟随全局 · " : "单独设置 · ") + Name(physics);
+    }
+    string BadgeClass(int scope) => Chosen(scope) == 0 ? "badge" : "badge local";
+    string ScopeClass(int i) => _scope.Value == i ? "scope current" : "scope";
+    string ScopeText(int i) => _scope.Value == i ? "current-text" : "scope-text";
+    string ModeClass(int i) => Chosen(_scope.Value) == i ? "tab selected" : "tab";
+    string ModeLabel(int i) => Chosen(_scope.Value) == i ? "selected-label" : "tab-label";
+    string ActionClass(int i) => _active.Value == i ? "action playing" : "action";
+    string ActionText(int i) => _active.Value == i ? "active-text" : "action-text";
+    static string Orb(int i) => $"left:{16 + (i * 79) % 76}px;top:{10 + (i * 7) % 20}px";
+    static string Ridge(int i) => $"left:{i % 2 * 64 - 53}px;top:{31 + i * 13 % 18}px";
+    static string Dune(int i) => $"left:{i % 2 * -101 + 38}px;top:{54 + i * 5 % 14}px";
+    static string Cover(int i) => $"background-color:{Colors[i]}";
+    static string Sun(int i) => $"left:{6 + (i * 13) % 23}px;top:{6 + i % 7}px";
+    static string Hill(int i) => $"left:{(i % 4) * 7 - 20}px;top:{19 + i % 5}px";
+    static string Wave(int i, int j) => $"height:{(int)(3 + (8 + 11 * Math.Sin((j + i) * .163) * Math.Sin((j + i) * .163)) * Math.Abs(Math.Sin(j * 8.73 + i * 10.26)))}px;background-color:{Colors[i]}";
+
+    IDisposable? _next;
+    Action? _finish;
+
+    public void ChooseScope(int scope) => _scope.Value = scope;
+
+    public void Select(int mode)
+    {
+        if (Root?.Host is not { } host) return;
+        Abort();
+        _platform ??= host.Pipeline.DefaultScrollPhysics;
+        var physics = Physics(mode);
+        switch (_scope.Value)
+        {
+            case 1:
+                Albums.Stop();
+                Albums.Physics = physics;
+                _album.Value = mode;
+                break;
+            case 2:
+                List.Stop();
+                List.Physics = physics;
+                _track.Value = mode;
+                break;
+            default:
+                if (Albums.Physics is null) Albums.Stop();
+                if (List.Physics is null) List.Stop();
+                host.Pipeline.DefaultScrollPhysics = physics ?? _platform;
+                _global.Value = mode;
+                break;
+        }
+    }
+
+    void Abort()
+    {
+        _next?.Dispose();
+        _next = null;
+        _finish?.Invoke();
+        _finish = null;
+        _active.Value = -1;
+    }
+
+    public void Replay(int action)
+    {
+        bool horizontal = action < 4;
+        int kind = action % 4;
+        var controller = horizontal ? Albums : List;
+        if (Root?.Clock is not { } clock || Root.Host?.Window.Events is not { } events || controller.Element is not { } el) return;
+        Abort();
+        controller.Stop();
+        _active.Value = action;
+        bool pad = kind is 1 or 3, fling = kind >= 2;
+        double max = horizontal ? controller.MaxOffset.X : controller.MaxOffset.Y;
+        double initial = kind switch { 1 => max, 2 => Math.Max(0, max - 180), 3 => Math.Min(188, max), _ => 0 };
+        controller.JumpTo(horizontal ? initial : 0, horizontal ? 0 : initial);
+        var origin = el.BoundingRect.Center;
+        var start = clock.Now;
+        float last = 0;
+        const int flingSteps = 15;
+        const int sampleMs = 8;
+        int flingStep = 0;
+        bool pressed = false, coasting = false;
+        void Touch(RawPointerEventType type, float distance)
+        {
+            float lead = Math.Min(95f, (float)(horizontal ? el.BoundingRect.Width : el.BoundingRect.Height) * .35f);
+            float along = fling ? lead - distance : distance - lead;
+            var point = origin + (horizontal ? new Point(along, 0) : new Point(0, along));
+            // 回放时间戳取自手势本身。系统偶尔合并定时器回调，不能把这段等待算成手指停顿。
+            var timestamp = kind == 2
+                ? start + TimeSpan.FromMilliseconds(140 + sampleMs * flingStep + (type == RawPointerEventType.Up ? 1 : 0))
+                : clock.Now;
+            events.OnPointer(new RawPointerEvent(type, PointerType.Touch, 741, point,
+                type == RawPointerEventType.Move ? PointerButtons.None : PointerButtons.Left,
+                type == RawPointerEventType.Up ? PointerButtons.None : PointerButtons.Left, KeyModifiers.None, timestamp));
+        }
+        void Pad(ScrollPhase phase, float delta, ScrollPhase momentum = ScrollPhase.None)
+        {
+            if (Root?.Host?.Window is AwAUI.Headless.HeadlessWindow window)
+            {
+                window.SimulatedTrackpadScrollContact = phase is ScrollPhase.Began or ScrollPhase.Changed;
+                if (phase == ScrollPhase.Changed && delta == 0) return;
+            }
+            events.OnPointer(RawPointerEvent.CreateWheel(origin, horizontal ? -delta : 0, horizontal ? 0 : -delta,
+                WheelDeltaMode.Pixel, true, phase, momentum, PointerButtons.None, KeyModifiers.None, clock.Now, PointerType.Touch));
+        }
+        void End()
+        {
+            if (coasting)
+            {
+                Pad(ScrollPhase.None, 0, ScrollPhase.Ended);
+                coasting = false;
+            }
+            if (!pressed) return;
+            if (pad) Pad(ScrollPhase.Ended, 0);
+            else Touch(RawPointerEventType.Up, last);
+            pressed = false;
+        }
+        void Tick()
+        {
+            if (Root is null) return;
+            double ms = (clock.Now - start).TotalMilliseconds;
+            if (ms < 140) { _next = clock.Schedule(TimeSpan.FromMilliseconds(8), Tick); return; }
+            if (!pressed && !coasting)
+            {
+                if (!pad) Touch(RawPointerEventType.Down, 0);
+                else Pad(ScrollPhase.Began, 0);
+                pressed = true;
+                _finish = End;
+            }
+            double u = Math.Clamp((ms - 140) / (fling ? 120 : 525), 0, 1);
+            float distance = (float)(fling ? 150 * u * u : 205 * (0.5 - 0.5 * Math.Cos(Math.PI * u)));
+            if (kind == 3 && ms > 260)
+            {
+                if (pressed)
+                {
+                    End();
+                    last = 0;
+                }
+                // 模拟 DirectManipulation 的系统惯性。撞边后仍会收到一串逐渐衰减的增量。
+                float travel = (float)(480 * (1 - Math.Exp(-(ms - 260) / 155)));
+                Pad(ScrollPhase.None, last - travel, coasting ? ScrollPhase.Changed : ScrollPhase.Began);
+                coasting = true;
+                last = travel;
+                if (ms < 920)
+                {
+                    _next = clock.Schedule(TimeSpan.FromMilliseconds(8), Tick);
+                    return;
+                }
+                End();
+                _finish = null;
+                _next = clock.Schedule(TimeSpan.FromMilliseconds(250), () => _active.Value = -1);
+                return;
+            }
+            if (kind == 2)
+            {
+                // 按 120 ms 的原始路径补齐漏掉的样本。即使一帧跨过多步，末速度也与帧率无关。
+                int through = Math.Min(flingSteps, (int)((ms - 140) / sampleMs));
+                while (flingStep < through)
+                {
+                    flingStep++;
+                    last = 150f * flingStep * flingStep / (flingSteps * flingSteps);
+                    Touch(RawPointerEventType.Move, last);
+                }
+            }
+            else
+            {
+                if (pad) Pad(ScrollPhase.Changed, (kind == 3 ? -1 : 1) * (distance - last));
+                else Touch(RawPointerEventType.Move, distance);
+                last = distance;
+            }
+            if (kind == 3 || ms < (fling ? 260 : 855))
+                _next = clock.Schedule(TimeSpan.FromMilliseconds(8), Tick);
+            else
+            {
+                End();
+                _finish = null;
+                _next = clock.Schedule(TimeSpan.FromMilliseconds(550), () => _active.Value = -1);
+            }
+        }
+        _next = clock.Schedule(TimeSpan.FromMilliseconds(8), Tick);
+    }
+}
+
+<style global>
+    :root { background-color:#10151d; color:#f0f4f9; font-family: "Noto Sans CJK SC", "Microsoft YaHei UI", sans-serif; font-size:14px; }
+    .shelf,.playlist { overscroll-behavior:contain; border-radius:15px; border:1px solid #2b3544; background-color:#112c32;
+        scrollbar-width:thin; scrollbar-color:#657585 transparent; }
+    /* 横向拉伸会改变封面圆角的横纵比例。保留封面圆角，用矩形视口避免两层动态圆角裁剪。 */
+    .shelf { border-radius:0; background-color:#112c32; border-color:#10151d;
+        height:146px; min-width:0; display:flex; flex-direction:row; flex-wrap:nowrap; }
+    .playlist { flex:1; min-height:0; }
+    @media (max-height: 700px) { .shelf { height:119px; } }
+</style>
+
+<style>
+    .shell { width:100%; height:100%; display:flex; flex-direction:column; padding:21px 24px 18px; }
+    .space { flex:1; }
+    .heading,.tabs,.caption,.track,.actions,.meter,.sigil,.scope,.scopes,.tab,.action { display:flex; align-items:center; }
+    .heading { height:34px; gap:9px; }
+    .sigil { background-color:#213a3b; width:34px; height:34px; justify-content:center; gap:2px; border-radius:11px; }
+    .bar { width:3px; border-radius:2px; background-color:#72e5cb; }
+    .wordmark { font-size:21px; font-weight:700; }
+    .lab { font-size:18px; color:#99a9be; }
+    .ready { width:6px; height:6px; border-radius:3px; background-color:#72e5cb; }
+    .tag,.badge,.hint { color:#9eafc6; font-size:12px; }
+    .badge.local,.current-text { color:#72e5cb; }
+    .scopes { height:39px; margin-top:12px; border-bottom:1px solid #2a323f; }
+    .scope { height:100%; flex:1; justify-content:center; border-bottom:2px solid transparent; cursor:pointer; transition:border-color 140ms ease-out; }
+    .scope:hover { border-bottom-color:#537775; }
+    .scope.current { border-bottom-color:#72e5cb; }
+    .scope-text { color:#a4b3c6; font-weight:500; }
+    .current-text { font-weight:600; }
+    .tabs { height:42px; margin-top:12px; padding:4px; gap:4px; border-radius:13px; background-color:#1d2430; }
+    .tab,.action { flex:1; height:100%; justify-content:center; border-radius:9px; cursor:pointer; transition:background-color 140ms ease-out; }
+    .tab:hover,.action:hover { background-color:#2c3745; }
+    .tab.selected { background-color:#72e5cb; }
+    .tab-label { color:#aec0d3; font-weight:500; }
+    .selected-label { color:#112f2d; font-weight:700; }
+    .caption { gap:9px; margin-top:17px; margin-bottom:10px; }
+    .title { font-size:18px; font-weight:650; }
+    .axis { font-size:11px; color:#85d6c7; background-color:#1a3439; border-radius:6px; padding:2px 7px; }
+    .album { width:151px; height:100%; flex-shrink:0; padding:8px; background-color:#10151d; }
+    .art { width:100%; height:100%; overflow:hidden; position:relative; border-radius:11px; }
+    .orb { position:absolute; width:29px; height:29px; border-radius:15px; background-color:#fff2ce; }
+    .ridge,.dune { position:absolute; width:175px; height:141px; border-radius:78px; }
+    .ridge { background-color:rgba(19,56,71,0.48); }
+    .dune { background-color:rgba(15,33,61,0.69); }
+    .fade { position:absolute; bottom:0; width:100%; height:72px; background:linear-gradient(180deg,rgba(10,20,32,0),rgba(10,20,32,0.89)); }
+    .album-title,.album-kind { position:absolute; left:11px; color:#f8fbff; }
+    .album-title { bottom:26px; font-size:15px; font-weight:650; }
+    .album-kind { bottom:8px; font-size:11px; color:#d0e2eb; }
+    .track { height:66px; gap:14px; padding:0 20px 0 14px; border-bottom:1px solid #2a323e; background-color:#1a212c; }
+    .cover { width:45px; height:45px; border-radius:10px; overflow:hidden; position:relative; }
+    .sun { position:absolute; border-radius:8px; width:14px; height:14px; background-color:#fff2c9; }
+    .hill { position:absolute; width:68px; height:58px; border-radius:30px; background-color:rgba(10,37,60,0.47); }
+    .bank { position:absolute; left:12px; top:29px; width:64px; height:45px; border-radius:32px; background-color:rgba(14,30,60,0.55); }
+    .copy { flex:1; display:flex; flex-direction:column; gap:3px; }
+    .song { font-size:15px; font-weight:600; }
+    .kind,.time { font-size:12px; color:#a2b1c6; }
+    .meter { gap:3px; height:25px; }
+    .tick { width:2px; border-radius:1px; }
+    .time { width:36px; text-align:right; }
+    .actions { height:36px; gap:6px; margin-top:10px; }
+    .action { background-color:#222b38; }
+    .action.playing { background-color:#21463f; }
+    .action-text { color:#dde8f5; font-size:13px; }
+    .active-text { color:#73ebcc; font-size:13px; font-weight:600; }
+    .hint { margin-top:13px; text-align:center; }
+    @media (max-width: 440px) {
+        .shell { padding:14px; }
+        .track { gap:8px; }
+        .meter { gap:1px; }
+        .action-text,.active-text,.hint,.tab-label,.selected-label { font-size:12px; }
+        .actions { gap:4px; }
+        .lab { display:none; }
+    }
+    @media (max-width: 378px) { .meter { display:none; } .hint { font-size:11px; } }
+    @media (max-height: 700px) {
+        .shell { padding:12px 14px; }
+        .caption { margin-top:10px; margin-bottom:6px; }
+        .scopes,.tabs,.actions { margin-top:6px; }
+        .track { height:58px; }
+        .hint { display:none; }
+        .orb { width:22px; height:22px; }
+    }
+</style>

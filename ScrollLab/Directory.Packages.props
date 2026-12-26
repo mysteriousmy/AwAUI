@@ -1,0 +1,3 @@
+<Project>
+  <Import Project="$(MSBuildThisFileDirectory)../../AwAUI-scroll/Directory.Packages.props" />
+</Project>
